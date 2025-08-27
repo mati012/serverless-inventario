@@ -1,0 +1,57 @@
+services:
+  oracle:
+    image: gvenzl/oracle-xe:latest
+    container_name: oracle-xe
+    environment:
+      - ORACLE_PASSWORD=oracle
+      - APP_USER=INVENTARIO
+      - APP_USER_PASSWORD=inventario
+      - ORACLE_ALLOW_REMOTE=true
+    ports:
+      - "1521:1521"
+    healthcheck:
+      test: ["CMD", "bash", "-lc", "echo 'SELECT 1 FROM dual;' | sqlplus -s sys/oracle@localhost:1521/XEPDB1 as sysdba | grep 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - ./db:/container-entrypoint-initdb.d
+
+  product-func:
+    build: ./functions/product-func
+    container_name: product-func
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      - DB_URL=jdbc:oracle:thin:@oracle:1521/XEPDB1
+      - DB_USER=INVENTARIO
+      - DB_PASSWORD=inventario
+    ports:
+      - "8081:8080"
+
+  warehouse-func:
+    build: ./functions/warehouse-func
+    container_name: warehouse-func
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      - DB_URL=jdbc:oracle:thin:@oracle:1521/XEPDB1
+      - DB_USER=INVENTARIO
+      - DB_PASSWORD=inventario
+    ports:
+      - "8082:8080"
+
+  bff:
+    build: ./bff
+    container_name: bff
+    depends_on:
+      - product-func
+      - warehouse-func
+    environment:
+      - FUNC_PRODUCT_BASE_URL=http://product-func:8080/function
+      - FUNC_WAREHOUSE_BASE_URL=http://warehouse-func:8080/function
+      - SERVER_PORT=8080
+    ports:
+      - "8080:8080"
