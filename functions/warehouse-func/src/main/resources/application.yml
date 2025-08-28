@@ -11,6 +11,13 @@ spring:
     template:
       fetch-size: 100
       max-rows: 1000
+
+  cloud:
+    function:
+      web:
+        path: /function   # <--- IMPORTANTE
+
 logging:
   level:
     root: INFO
+    org.springframework.cloud.function.web: DEBUG   # (opcional) ver mapeos

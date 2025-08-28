@@ -1,0 +1,7 @@
+com\example\functions\warehouse\repo\WarehouseRepository$1.class
+com\example\functions\warehouse\Application.class
+com\example\functions\warehouse\dto\Requests$IdRequest.class
+com\example\functions\warehouse\functions\WarehouseFunctions.class
+com\example\functions\warehouse\repo\WarehouseRepository.class
+com\example\functions\warehouse\model\Warehouse.class
+com\example\functions\warehouse\dto\Requests.class
